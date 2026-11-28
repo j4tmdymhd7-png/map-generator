@@ -29,14 +29,3 @@ export function zoomAt(v: Viewport, factor: number, sx: number, sy: number): Vie
 export function screenToCell(v: Viewport, sx: number, sy: number): { x: number; y: number } {
   return { x: Math.floor((sx - v.x) / v.zoom), y: Math.floor((sy - v.y) / v.zoom) };
 }
-
-/**
- * Pixels per square to rasterize the static map layer at, for a given zoom.
- * Snaps to powers of two (so small zoom changes reuse the cache) and caps the
- * total bitmap size to keep memory sane on big maps.
- */
-export function cacheCellSize(zoom: number, dpr: number, mapW: number, mapH: number, maxPixels = 16_000_000): number {
-  const want = 2 ** Math.ceil(Math.log2(Math.max(8, zoom * dpr)));
-  const cap = 2 ** Math.floor(Math.log2(Math.sqrt(maxPixels / (mapW * mapH))));
-  return Math.max(4, Math.min(want, cap));
-}

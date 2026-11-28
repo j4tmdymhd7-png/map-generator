@@ -187,10 +187,6 @@ export function parseCampaign(input: unknown): ParseResult {
   return { ok: true, campaign: { ...(res.data as Omit<Campaign, 'schemaVersion'>), schemaVersion: SCHEMA_VERSION } };
 }
 
-export function serializeCampaign(c: Campaign): string {
-  return JSON.stringify(c);
-}
-
 /**
  * Fog memory as text: one character per run of squares, '0' hidden / '1'
  * explored, written as `<state><length>` pairs ("0120,134,0900"). Visible

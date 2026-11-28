@@ -1316,8 +1316,3 @@ export function drawInkRegion(ctx: Ctx, map: DungeonMap, opts: InkOptions, r: Re
   if (opts.roomNumbers) drawRoomNumbers(ctx, map, p, c, r);
   ctx.restore();
 }
-
-/** Draw the whole static map (everything that doesn't move during play). */
-export function drawInkMap(ctx: Ctx, map: DungeonMap, opts: InkOptions): void {
-  drawInkRegion(ctx, map, opts, { x0: 0, y0: 0, x1: map.width, y1: map.height });
-}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cacheCellSize, fitViewport, screenToCell, zoomAt } from './viewport';
+import { fitViewport, screenToCell, zoomAt } from './viewport';
 
 describe('viewport math', () => {
   it('fits and centers a map', () => {
@@ -15,11 +15,5 @@ describe('viewport math', () => {
     const z = zoomAt(v, 2, 210, 110);
     expect(z.zoom).toBe(40);
     expect(screenToCell(z, 210, 110)).toEqual(before);
-  });
-
-  it('snaps cache resolution to powers of two and caps memory', () => {
-    expect(cacheCellSize(20, 2, 40, 40)).toBe(64);
-    expect(cacheCellSize(150, 2, 100, 100)).toBe(32); // capped: sqrt(16M / 10k) = 40 -> 32
-    expect(cacheCellSize(150, 2, 100, 100)).toBeLessThanOrEqual(40);
   });
 });

@@ -139,8 +139,6 @@ export function newNpcId(): string {
   return `npc-${Date.now().toString(36)}-${++npcCounter}`;
 }
 
-const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
-
 export function generateNpc(rng: Rng, occupation: string, descriptor: string, style: NameStyle, attitude: Attitude = 'indifferent'): Npc {
   return {
     id: newNpcId(),
@@ -190,11 +188,6 @@ export function populatePois(mapId: string, pois: PoiObject[], seed: string, sty
     });
   }
   return out;
-}
-
-/** A one-line summary for lists: "Brannoc Ashford, blacksmith (friendly)". */
-export function npcSummary(n: Npc): string {
-  return `${n.name}, ${lower(n.occupation)} (${n.attitude})`;
 }
 
 /** What the players know of an NPC: their name once introduced, otherwise how they look. */

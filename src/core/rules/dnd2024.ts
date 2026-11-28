@@ -10,8 +10,6 @@ import { idx, inBounds } from '../model/grid';
 import { TERRAIN } from '../model/terrain';
 import type { DoorState, DungeonMap, GridPolicy, Size, Token } from '../model/types';
 
-export const RULESET_ID = 'dnd-2024/srd-5.2.1';
-
 const SIZE_ORDER: Record<Size, number> = {
   tiny: 0,
   small: 1,
