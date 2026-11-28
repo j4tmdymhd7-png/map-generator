@@ -40,10 +40,6 @@ export function personName(rng: Rng, style: NameStyle = 'generic'): string {
   return `${given} ${family}`;
 }
 
-export function givenName(full: string): string {
-  return full.split(' ')[0];
-}
-
 /** "The Gilded Goose" */
 export function signName(rng: Rng, style: NameStyle = 'generic'): string {
   const t = STYLES[style];

@@ -13,10 +13,6 @@ export function terrainAt(map: DungeonMap, x: number, y: number): Terrain {
   return inBounds(map, x, y) ? map.terrain[idx(map, x, y)] : 'void';
 }
 
-export function setTerrain(map: DungeonMap, x: number, y: number, t: Terrain): void {
-  if (inBounds(map, x, y)) map.terrain[idx(map, x, y)] = t;
-}
-
 export function isDifficult(map: DungeonMap, x: number, y: number): boolean {
   return inBounds(map, x, y) && (map.flags[idx(map, x, y)] & CellFlag.Difficult) !== 0;
 }
