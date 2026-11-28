@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Single-file tester builds (npm run build:tester)
+Dungeon-Map-Generator-v*.html
