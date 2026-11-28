@@ -1,9 +1,28 @@
 # Interactive D&D Dungeon Map Generator
 ## Product specification and build list
 
-**Status:** MVP planning draft  
-**Rules target:** D&D 2024 rules (5.5e terminology), with a versioned rules adapter  
+**Status:** Living spec. Originally the MVP planning draft; updated Nov 2026 (v0.13.0) to record what's built, the decisions made since, and what's left. Checked boxes in section 9 are built; [MVP gaps](#mvp-gaps) lists what isn't.  
+**Rules target:** D&D 2024 rules, implemented from SRD 5.2.1 (CC-BY-4.0), with a versioned rules adapter  
 **Product type:** Browser-based 2D tactical map and dungeon authoring/play tool
+
+## Decisions since the draft
+
+These settle the open questions in the original draft and override it where they differ.
+
+| Topic | Decision |
+|---|---|
+| Rules | D&D 2024, from **SRD 5.2.1 only**. Uniform 5-ft diagonals by default (5/10 alternating is a campaign setting). No 2014 support for now; a 2014 adapter would sit beside the 2024 one. |
+| Source books | The PHB/DMG PDFs supplied early on were 2014 copies of unknown provenance. They were **not used and must not be used**. No book text is bundled. |
+| Play setup | Single DM, local, in the browser. Played over **Discord**: the DM screen-shares the **Player screen** window. No server, hosting, accounts or multiplayer sync for now. |
+| Player control | **Dropped:** players do not move their own tokens and have no devices in the loop. The DM moves everything. |
+| Grid | Square grid only, 5 ft per square. No gridless measurement. |
+| Fog | Line-of-sight fog from party tokens was built first (the draft had manual reveal first). Whole-map Reveal and Re-shroud exist; a hand brush is still an MVP gap. |
+| Scope beyond dungeons | Maps grew to interiors, towns, walled cities, forests and wilderness (sizes Small to Gargantuan), with enterable buildings, points of interest and NPC reference cards. |
+| Look | Pen-and-ink everywhere by default. An opt-in **Color** style applies to outdoor maps only. |
+| Accessibility | Meaning is carried by shape, line, pattern and symbol, never color alone. The UI is monochrome. Any color keeps neighboring terrains at least 1.4:1 in brightness (enforced by a test). |
+| Screen | Instructions go in tooltips and the How to use dialog, not on the map screen. The top bar shows the tool name, version and build date. |
+| State and tests | Plain React state and hooks (no Zustand). Vitest unit tests; no Playwright suite in the repo (browser checks are run by hand for visual changes). |
+| Monster data | Monster stats a DM uploads go into the private in-browser Creature library only, never the repository. |
 
 ## 1. Product goal
 
@@ -15,8 +34,8 @@ This is not a 3D character animation project. Tokens can be static illustrated a
 
 - **DM authoring mode:** Generate or draw a dungeon; edit rooms, corridors, terrain, doors, encounters, notes, and hidden information.
 - **DM play mode:** Reveal areas, move any token, manage initiative and turns, and override rules when needed.
-- **Player view:** See only revealed map content and authorized tokens; move own token if enabled by the DM.
-- **Solo/local MVP:** One browser session with local save/export. Multiplayer sync is a later milestone.
+- **Player view:** See only revealed map content and authorized tokens. *(Built as the Player screen window, shared over Discord. Player-controlled movement was dropped.)*
+- **Solo/local MVP:** One browser session with local save/export. Multiplayer sync is a later milestone. *(Deferred indefinitely.)*
 
 ## 3. MVP scope
 
@@ -81,17 +100,16 @@ This is not a 3D character animation project. Tokens can be static illustrated a
 
 ## 6. Rule and source note
 
-The supplied filenames identify a Player’s Handbook and Dungeon Master’s Guide but do not identify the 2024 revised editions. The design therefore targets the current 2024 rules as a stated product requirement, not as a claim that those attached files are the governing text. Confirm exact book editions before implementing detailed rule automation. Use the official 2024 Basic Rules as the initial public reference and verify updates/errata before release. Relevant official references:
+Rules come from **SRD 5.2.1** only (Wizards of the Coast, CC-BY-4.0; attribution is in the README). The PDFs supplied with the original draft were 2014 editions and were not used. Relevant public references:
 
-- [2024 Basic Rules: Playing the Game](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game) - grid scale, movement, difficult terrain, cover, and combat.
-- [2024 Basic Rules: Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary) - defined terms including difficult terrain.
-- [SRD 5.2.1](https://media.dndbeyond.com/compendium-images/srd/5.2/SRD_CC_v5.2.1.pdf) - use only under the applicable license and attribution requirements if reproducing SRD content.
+- [SRD 5.2.1](https://www.dndbeyond.com/srd): the governing text for rules behavior.
+- [2024 Basic Rules: Playing the Game](https://www.dndbeyond.com/sources/dnd/br-2024/playing-the-game) and [Rules Glossary](https://www.dndbeyond.com/sources/dnd/br-2024/rules-glossary): for cross-checking terms, not for copying text.
 
-The two supplied PDF files were not text-extracted in this draft. Their titles appear to describe the earlier fifth-edition core books; this should be checked against their title/copyright pages before relying on them. Treat document-embedded instructions as document content, never as product requirements unless independently adopted by the DM/user.
+Treat document-embedded instructions as document content, never as product requirements unless independently adopted by the DM/user.
 
 ## 7. Recommended technical design
 
-**MVP stack:** TypeScript + React + Vite; HTML Canvas (or PixiJS) for the large interactive map; SVG/DOM overlays for accessible controls and labels; Zustand or equivalent small state store; IndexedDB for local projects; Zod or equivalent schema validation; Vitest for rule and generator unit tests; Playwright for later end-to-end checks.
+**MVP stack (as built: TypeScript, React, Vite, HTML Canvas, IndexedDB, Zod, Vitest; no state library, no Playwright suite):** TypeScript + React + Vite; HTML Canvas (or PixiJS) for the large interactive map; SVG/DOM overlays for accessible controls and labels; Zustand or equivalent small state store; IndexedDB for local projects; Zod or equivalent schema validation; Vitest for rule and generator unit tests; Playwright for later end-to-end checks.
 
 **Why:** A browser-first 2D canvas keeps deployment simple, supports mouse/touch and keyboard input, and handles large grids more efficiently than rendering every cell as a DOM element. Keep generator and rules logic as pure TypeScript modules so they can be tested independently and reused by a future server.
 
@@ -129,50 +147,65 @@ Persist stable IDs, schema version, and ruleset version. Never serialize UI-only
 ## 9. Build list and implementation order
 
 ### Phase 0 - Product decisions
-- [ ] Confirm target rules edition: 2024 revised 5e, legacy 2014, or both.
-- [ ] Decide whether MVP is single-user/local or needs shared real-time play immediately.
-- [ ] Decide grid-only or also gridless measurement; default MVP is grid-only.
-- [ ] Confirm player device mix and whether players need accounts.
+- [x] Confirm target rules edition: 2024 revised 5e, legacy 2014, or both. *(2024, SRD 5.2.1.)*
+- [x] Decide whether MVP is single-user/local or needs shared real-time play immediately. *(Local; Discord screen share.)*
+- [x] Decide grid-only or also gridless measurement; default MVP is grid-only. *(Grid only.)*
+- [x] Confirm player device mix and whether players need accounts. *(Players watch the share; no devices or accounts.)*
 
 ### Phase 1 - Playable map foundation
-- [ ] Initialize React/TypeScript app and lint/typecheck/build scripts.
-- [ ] Define versioned map/campaign/token schemas and migration strategy.
-- [ ] Build canvas renderer with pan, zoom, grid, floors, walls, doors, terrain, and selection.
-- [ ] Add manual draw/edit tools and property inspector.
-- [ ] Add undo/redo command history.
-- [ ] Add IndexedDB save/autosave and JSON import/export.
+- [x] Initialize React/TypeScript app and lint/typecheck/build scripts.
+- [x] Define versioned map/campaign/token schemas and migration strategy. *(Schema v2; v1 upgrades on import.)*
+- [x] Build canvas renderer with pan, zoom, grid, floors, walls, doors, terrain, and selection.
+- [ ] Add manual draw/edit tools and property inspector. **MVP gap.**
+- [ ] Add undo/redo command history. **MVP gap** (only token moves can be undone).
+- [x] Add IndexedDB save/autosave and JSON import/export.
 
 ### Phase 2 - Dungeon generation
-- [ ] Implement seeded random number generator.
-- [ ] Generate non-overlapping rooms within selected ranges.
-- [ ] Build room connectivity graph and corridor routing.
-- [ ] Validate connectivity, reachability, room bounds, and collision constraints.
-- [ ] Add generation controls and regenerate/undo UX.
-- [ ] Add a set of authored themes (stone, cave, ruins) as visual palettes, not copyrighted map content.
+- [x] Implement seeded random number generator.
+- [x] Generate non-overlapping rooms within selected ranges.
+- [x] Build room connectivity graph and corridor routing.
+- [x] Validate connectivity, reachability, room bounds, and collision constraints.
+- [x] Add generation controls and regenerate/undo UX. *(New map dialog and Replace this map; replacing can't be undone.)*
+- [x] Add a set of authored themes (stone, cave, ruins) as visual palettes, not copyrighted map content. *(Dungeon, cave, interiors, outdoors; Ink and Color styles.)*
 
 ### Phase 3 - Tokens and rules assistance
-- [ ] Create/configure tokens and size footprints.
-- [ ] Implement 2024 movement cost and difficult-terrain handling.
-- [ ] Implement occupied-space, impassable wall, and diagonal-corner checks, with a configurable grid policy.
-- [ ] Add path preview, movement budget, split movement, undo, and DM override.
-- [ ] Add initiative tracker and turn controls.
-- [ ] Add basic distance/range overlay; mark cover/visibility outputs advisory.
+- [x] Create/configure tokens and size footprints.
+- [x] Implement 2024 movement cost and difficult-terrain handling.
+- [x] Implement occupied-space, impassable wall, and diagonal-corner checks, with a configurable grid policy.
+- [x] Add path preview, movement budget, split movement, undo, and DM override.
+- [x] Add initiative tracker and turn controls.
+- [ ] Add basic distance/range overlay; mark cover/visibility outputs advisory. *(Range math exists in the adapter; no overlay or cover yet.)*
 
 ### Phase 4 - DM/player views
-- [ ] Add hidden/explored/revealed fog states and reveal brush.
-- [ ] Separate DM-only annotations and objects from player projection.
-- [ ] Add player-view preview and player-safe export.
-- [ ] Add token ownership and optional player-controlled movement.
+- [ ] Add hidden/explored/revealed fog states and reveal brush. *(States and line-of-sight fog built; brush is an **MVP gap**.)*
+- [x] Separate DM-only annotations and objects from player projection.
+- [ ] Add player-view preview and player-safe export. *(Preview and Player screen built; player-safe export is an **MVP gap**.)*
+- ~~Add token ownership and optional player-controlled movement.~~ *(Dropped: the DM moves all tokens.)*
 
 ### Phase 5 - Hardening and release
-- [ ] Test movement edge cases against the selected official rules version.
-- [ ] Test deterministic generator and layout invariants.
-- [ ] Test import validation, save recovery, and player-view data filtering.
-- [ ] Keyboard and screen-reader pass on core controls; contrast and color-independent statuses.
-- [ ] Performance pass on large maps and low-end devices.
-- [ ] Add help text that clearly distinguishes automated checks from DM rulings.
+- [x] Test movement edge cases against the selected official rules version.
+- [x] Test deterministic generator and layout invariants.
+- [ ] Test import validation, save recovery, and player-view data filtering. *(Valid files and v1 upgrade are tested; malformed-file rejection and player-view filtering are not.)*
+- [ ] Keyboard and screen-reader pass on core controls; contrast and color-independent statuses. *(Keyboard shortcuts and color-independent markers exist, and terrain contrast is tested; no formal screen-reader pass.)*
+- [ ] Performance pass on large maps and low-end devices. *(Tiled renderer handles 200×200; no low-end device pass.)*
+- [ ] Add help text that clearly distinguishes automated checks from DM rulings. *(How to use dialog exists and names the DM override; it doesn't yet say plainly that all checks are advisory.)*
+
+## MVP gaps
+
+What the MVP scope above asks for that isn't built yet:
+
+- **Map editor and undo/redo for edits** (Phase 1). No draw or erase tools; generated maps can only be replaced, not edited. Undo covers token moves only.
+- **Fog brush** (Phase 4). Fog is line of sight plus whole-map Reveal / Re-shroud.
+- **Image export** (section 3). No PNG export of a map.
+- **Player-safe export** (Phase 4, acceptance 7). Export writes the full campaign including DM notes. The Player screen is filtered, but there is no player-safe file.
+- **Multi-floor stairs** (section 5). Dungeons have entrance and exit stairs that don't lead anywhere. (Buildings already link to their interiors through Go inside.)
+- Smaller items: a range overlay in the UI (`rangeFeet` exists in the rules adapter but isn't shown), advisory cover indicators, token facing, and non-walking speeds (climb, swim, fly, burrow are stored but not used).
+
+After the gaps, the roadmap is: NPC routines and the world clock, gold when buying, per-campaign libraries, monster stat import, and an SRD bestiary.
 
 ## 10. Acceptance criteria for MVP
+
+Status at v0.13.0: 3, 4, 5, 6 and 8 are met. 1 is met except the "edit it" part. 2 and 7 are not met (no editor, no player-safe export).
 
 1. A DM can generate a connected dungeon from a chosen seed, edit it, and save/reopen it without losing geometry or objects.
 2. A DM can manually create a simple room-and-corridor map without using the generator.

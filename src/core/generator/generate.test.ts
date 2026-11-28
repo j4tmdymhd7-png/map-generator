@@ -74,7 +74,7 @@ describe('dungeon generator', () => {
   });
 });
 
-describe('generator v2 variety', () => {
+describe('dungeon generator variety', () => {
   for (const theme of ['dungeon', 'cave'] as const) {
     it(`a Medium creature can walk from the entrance to every room (${theme})`, () => {
       for (const s of seeds.slice(0, 80)) {

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:tester": "rm -rf dist && vite build --base ./ && python3 scripts/build-single-file.py",
     "typecheck": "tsc -b",
     "lint": "oxlint",
     "test": "vitest run",
