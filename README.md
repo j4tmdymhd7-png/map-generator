@@ -4,6 +4,9 @@ A browser-based map generator and grid encounter tool for D&D (2024 rules). Gene
 
 Play happens over Discord: the DM runs the tool locally and screen-shares the **Player screen** window. There is no server or hosting.
 
+> **Status:** development is paused at v0.13.0. To rebuild, release or resume, start with [`docs/MAINTAINING.md`](docs/MAINTAINING.md).
+
+- [`docs/MAINTAINING.md`](docs/MAINTAINING.md): status, rebuild steps, conventions and open items
 - [`docs/SPEC.md`](docs/SPEC.md): product spec, decisions, and what's left for the MVP
 - [`docs/HISTORY.md`](docs/HISTORY.md): what each milestone and PR added
 
